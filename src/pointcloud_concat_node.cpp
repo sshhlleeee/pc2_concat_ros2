@@ -163,15 +163,24 @@ void PointCloudConcatNode::update() {
       }
     }
     if (success) {
-      publishPointcloud(cloud_out);
+      auto cloud_to_publish = std::make_unique<sensor_msgs::msg::PointCloud2>(cloud_out);
+      publishPointcloud(std::move(cloud_to_publish));
     }
   }
 }
 
-void PointCloudConcatNode::publishPointcloud(sensor_msgs::msg::PointCloud2 cloud)
+void PointCloudConcatNode::publishPointcloud(
+    std::unique_ptr<sensor_msgs::msg::PointCloud2> cloud)
 {
-    cloud.header.stamp = rclcpp::Clock().now();
-    pub_cloud_out->publish(cloud);
+    cloud->header.stamp = this->now();
+    auto cloud_ptr = cloud.get();
+    pub_cloud_out->publish(std::move(cloud));
+
+    // // 포인터 주소 출력
+    // RCLCPP_INFO(
+    //     this->get_logger(),
+    //     "pc2_concat pointer %p",
+    //     cloud_ptr);
 }
 
 }
